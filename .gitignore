@@ -6,3 +6,7 @@ dev/
 claude/
 *.orig
 __pycache__/
+
+# Claude Code orientation and skills: local only, not published
+CLAUDE.md
+.claude/
