@@ -1,3 +1,6 @@
+ Tue Dec 08 2026 - This is VIT 1.4.11: nice dates need only nicedates=on in the taskrc (the old
+                    nicedates.rc package is retired); vitrc(5) lists the optional nice.* settings
+                    and their defaults; the ^n help, README and nice.pl notes say so
  Wed Nov 25 2026 - This is VIT 1.4.10: a report with no matches at startup opens empty instead of stopping
                     vit ("must print an ID column"); t_hook_no_tty passes from a terminal too
  Tue Nov 24 2026 - a report with no matches at startup (tw +domain list, every match waiting) opens empty

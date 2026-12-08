@@ -2,7 +2,7 @@
 #
 # VIT - Visual Interactive Taskwarrior
 #
-# 1.4.10
+# 1.4.11
 #
 # Copyright 2012 - 2013, Steve Rader
 # Copyright 2013 - 2018, Scott Kostyshak
@@ -123,7 +123,7 @@ our $tasks_completed = 0;
 our $tasks_pending = 0;
 our $task_selected_idx = 0;
 our $titlebar = 0;
-our $version = '1.4.10';
+our $version = '1.4.11';
 our $REPORT_LINES;
 our $REPORT_COLS;
 
@@ -1344,7 +1344,7 @@ sub init_task_env {
     print "Fatal error: default.command (\"$default_command\") must print an \"ID\" column\n";
     exit(1);
   }
-  # nicedates.rc's settings (not task's own: task show lists them apart)
+  # nicedates= and nice.* (vit's, not task's own: task show lists them apart)
   my $fh = &task_open({ read => 1 }, '_show');
   my @show = <$fh>;
   &task_close($fh);
@@ -2287,12 +2287,12 @@ sub move_selection {
 #------------------------------------------------------------------
 # Nice dates and times: date columns read Yesterday / Today / Tomorrow 3pm /
 # Thursday / Nov20 / Apr1'27 instead of the dateformat. The settings are
-# nicedates.rc's (included from the taskrc, so task _show has them): nicedates=on|off,
-# nice.format.present|week|month|year|time, nice.conceal-times. The vitrc's
+# the taskrc's, read from task _show: nicedates=on|off and, optionally,
+# nice.format.present|week|month|year|time, nice.conceal-times (defaults in nice_setting). The vitrc's
 # "set nicedates=no|yes" overrides nicedates=; Ctrl-N flips it for the session.
 #
-# vit doesn't rewrite a laid-out report blindly (that is what broke the nicedates
-# wrapper): the report runs with rc.dateformat.report set to 'Y-M-D H:N' padded to
+# vit doesn't rewrite a laid-out report blindly (that is what broke the old nicedates
+# wrapper, retired): the report runs with rc.dateformat.report set to 'Y-M-D H:N' padded to
 # the widest label the formats can make (nice_dateformat), so task sizes every
 # column for it. Then a column is a date column when each of its cells is blank or
 # exactly that (nice_lines), and each such cell becomes its label, as wide as the
@@ -3754,7 +3754,7 @@ __DATA__
  cmd   n               move to the next match when searching
  nav   ^l              refresh (redraw) the display
  cmd   ^n              nice dates on/off for this session (Yesterday, Today, Tomorrow 3pm, Thursday,
-                       Nov20, Apr1'27): the taskrc's nicedates=on (nicedates.rc) turns them on,
+                       Nov20, Apr1'27): the taskrc's nicedates=on turns them on,
                        set nicedates=no in the vitrc off; nice.format.* and nice.conceal-times shape them
  nav   ^f              scroll down (forward) one page
  nav   PgDn            scroll down (forward) one page
