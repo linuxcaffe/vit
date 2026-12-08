@@ -113,7 +113,7 @@ sub init_task_env {
     print "Fatal error: default.command (\"$default_command\") must print an \"ID\" column\n";
     exit(1);
   }
-  # nicedates.rc's settings (not task's own: task show lists them apart)
+  # nicedates= and nice.* (vit's, not task's own: task show lists them apart)
   my $fh = &task_open({ read => 1 }, '_show');
   my @show = <$fh>;
   &task_close($fh);

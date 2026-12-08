@@ -90,10 +90,20 @@ task command and wait for enter.
 
 .TP
 .B nicedates=yes|no
-Overrides the taskrc's nicedates=on|off (nicedates.rc) for VIT: date columns
-read Yesterday, Today, Tomorrow 3pm, Thursday, Nov20, Apr1'27. The taskrc's
-nice.format.* and nice.conceal-times settings shape them. Ctrl-N flips them
-for the session.
+Overrides the taskrc's nicedates=on|off for VIT: date columns
+read Yesterday, Today, Tomorrow 3pm, Thursday, Nov20, Apr1'27. Ctrl-N flips them
+for the session. These optional taskrc settings shape them (taskwarrior dateformat
+letters; defaults shown):
+.RS
+.nf
+nice.format.present=Yesterday,Today,Tomorrow
+nice.format.week=A          (2 to 7 days ahead)
+nice.format.month=bd        (further off)
+nice.format.year=''y        (appended in another year)
+nice.format.time=           (empty: 3pm, 3:30pm)
+nice.conceal-times=00:00:00,23:59:59
+.fi
+.RE
 
 .TP
 .B mouse=yes

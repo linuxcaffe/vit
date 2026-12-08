@@ -1,12 +1,12 @@
 #------------------------------------------------------------------
 # Nice dates and times: date columns read Yesterday / Today / Tomorrow 3pm /
 # Thursday / Nov20 / Apr1'27 instead of the dateformat. The settings are
-# nicedates.rc's (included from the taskrc, so task _show has them): nicedates=on|off,
-# nice.format.present|week|month|year|time, nice.conceal-times. The vitrc's
+# the taskrc's, read from task _show: nicedates=on|off and, optionally,
+# nice.format.present|week|month|year|time, nice.conceal-times (defaults in nice_setting). The vitrc's
 # "set nicedates=no|yes" overrides nicedates=; Ctrl-N flips it for the session.
 #
-# vit doesn't rewrite a laid-out report blindly (that is what broke the nicedates
-# wrapper): the report runs with rc.dateformat.report set to 'Y-M-D H:N' padded to
+# vit doesn't rewrite a laid-out report blindly (that is what broke the old nicedates
+# wrapper, retired): the report runs with rc.dateformat.report set to 'Y-M-D H:N' padded to
 # the widest label the formats can make (nice_dateformat), so task sizes every
 # column for it. Then a column is a date column when each of its cells is blank or
 # exactly that (nice_lines), and each such cell becomes its label, as wide as the
