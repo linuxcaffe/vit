@@ -44,8 +44,9 @@ trap teardown EXIT
 
 # vit's PATH: the system's only, so nothing installed for the user (gittw in ~/.task/scripts,
 # say) can reach real data; tests add fakes with fake_cmd
-TASK_DIR_OF_BIN="$(dirname "$(command -v task)")"
-VIT_PATH="$BIN:$TASK_DIR_OF_BIN:/usr/local/bin:/usr/bin:/bin"
+# (task alone, by a link: its own folder may be ~/.local/bin, with the real gittw in it)
+mkdir "$T/taskbin"; ln -s "$(command -v task)" "$T/taskbin/task"
+VIT_PATH="$BIN:$T/taskbin:/usr/local/bin:/usr/bin:/bin"
 
 # fake_cmd NAME — install stdin as an executable NAME on vit's PATH
 fake_cmd() { cat > "$BIN/$1"; chmod +x "$BIN/$1"; }

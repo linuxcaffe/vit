@@ -93,6 +93,13 @@ sub draw_feedback_msg {
 
 #------------------------------------------------------------------
 
+sub row_style {
+  my ($i,$t) = @_;
+  return join('/', map { $_ // '' } $report_colors_fg[$i][$t], $report_colors_bg[$i][$t], $report_attrs[$i][$t]);
+}
+
+#------------------------------------------------------------------
+
 sub draw_report_line {
   my ($i,$line,$mode) = @_;
   my ($x, $t, $cp, $str);
@@ -148,12 +155,19 @@ sub draw_report_line {
     $repeat_count = 0;
   }
   $str = ' ' x $repeat_count;
+  # The rest of the row goes on in the row's own style, the one most of it has:
+  # its last word may have a colour of its own (clog's rules, through tw)
+  my %width;
+  $width{ &row_style($i,$_) } += mbswidth($report_tokens[$i][$_]) for 0 .. $#{ $report_tokens[$i] };
+  my ($t_row) = sort { $width{ &row_style($i,$b) } <=> $width{ &row_style($i,$a) } || $b <=> $a }
+                0 .. $#{ $report_tokens[$i] };
   if ( ! defined $fixed_cp ) {
+    $cp = &get_color_pair($report_colors_fg[$i][$t_row],$report_colors_bg[$i][$t_row]);
     $report_win->attron(COLOR_PAIR($cp));
   }
-  &set_attron($report_win,$report_attrs[$i][$#{ $report_tokens[$i] }]);
+  &set_attron($report_win,$report_attrs[$i][$t_row]);
   $report_win->addstr($line,$x,$str);
-  &set_attroff($report_win,$report_attrs[$i][$#{ $report_tokens[$i] }]);
+  &set_attroff($report_win,$report_attrs[$i][$t_row]);
   if ( defined $fixed_cp ) {
     $report_win->attroff(COLOR_PAIR($fixed_cp));
     &set_attroff($report_win,$fixed_attrs);
