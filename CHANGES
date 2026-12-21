@@ -1,3 +1,6 @@
+ Mon Dec 21 2026 - This is VIT 1.4.12: vit runs on Termux (Android): termux-modules.sh builds the Perl
+                    modules it needs; a word with its own background at the end of a row (clog's rules,
+                    through tw) no longer runs on to the edge of the screen
  Tue Dec 08 2026 - This is VIT 1.4.11: nice dates need only nicedates=on in the taskrc (the old
                     nicedates.rc package is retired); vitrc(5) lists the optional nice.* settings
                     and their defaults; the ^n help, README and nice.pl notes say so

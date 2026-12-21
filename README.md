@@ -99,8 +99,13 @@ elsewhere. `set` takes `confirmation`, `wait` and `burndown` (yes/no). See `man 
 ## Requirements
 
 Perl with the Curses, Try::Tiny and Text::CharWidth modules (Debian/Ubuntu:
-`libcurses-perl libtry-tiny-perl libtext-charwidth-perl`), and a terminal with color. Desktop stations
-(`platforms=desktop`); Termux untried.
+`libcurses-perl libtry-tiny-perl libtext-charwidth-perl`), and a terminal with color.
+
+On Termux (Android), which doesn't package them, `termux-modules.sh` builds them, once and again after a
+new Perl; it takes several minutes:
+
+    pkg install perl make clang curl ncurses
+    curl -fsSL https://raw.githubusercontent.com/linuxcaffe/vit/1.3/termux-modules.sh | bash
 
 ## Development
 

@@ -1,0 +1,52 @@
+12x73
+|a  add new task |D  delete        |:report <filter> |:N move to N      | 
+|d  mark as done |N  prev match    |<CR> task info   |@  change context |
+|e  edit task    |P  priority      |=    task info   |:h [pat|cat] help |
+|f  filter       |Q  exit          |/  search fwd    |h  quick ref      |
+|m  modify       |:q exit          |?  search back   |    (this file)   |
+|n  next match   |ZZ exit          |:![rw] execute   |^l refresh        |
+|p  project      |gg first line    |:%s/OLD/NEW/     |                  | 
+|q  exit y/n?    |0  first line    |:s/OLD/NEW/      |                  |
+|s  sync         |G  last line     |<PgDn> page down |       vit        |
+|t  task command |H  screen top    |^f     page down |      =====       |
+|u  undo last    |L  screen bottom |<PgUp> page up   |   taskwarrior    |
+|A  annotate     |M  screen middle |^b     page up   |                  |
+
+10x89
+|a  add new task |A  annotate   |:report <filter>  |H  screen top    |@  change context |
+|d  mark as done |D  delete     |<CR> task info    |L  screen bottom |<PgDn> page down  |
+|e  edit task    |N  prev match |=    task info    |M  screen middle |^f     page down  |
+|f  filter       |P  priority   |/  search fwd     |<Sp> down one    |<PgUp> page up    |
+|m  modify       |Q  exit       |?  search back    |<Dn> down one    |^b     page up    |
+|n  next match   |ZZ exit       |:![rw] execute    |j    down one    |^l refresh        |
+|p  project      |:N move to N  |:%s/OLD/NEW/      |<Up> up one      |s  sync           |
+|q  exit y/n?    |gg first line |:s/OLD/NEW/       |k    up one      |                  |
+|t  task command |0  first line |:h [pat|cat] help |h  quick ref     |    == vit ==     |
+|u  undo last    |G  last line  |:q  exit          |    (this file)  |   taskwarrior    |
+
+8x103
+|a  add new task |t  task cmd   |:report <filter> |gg first line |:N  move to N    |@  change context |
+|d  mark as done |u  undo last  |<CR> task info   |0  first line |<PgDn> page down |:h [pat|cat] help |
+|e  edit task    |A  annotate   |=    task info   |G  last line  |^f     page down |h  quick ref      |
+|f  filter       |D  delete     |/  search fwd    |<Sp> down one |<PgUp> page up   |^l refresh        |
+|m  modify       |N  prev match |?  search back   |<Dn> down one |^b     page up   |q  exit y/n?      |
+|n  next match   |P  priority   |:![rw] execute   |j    down one |H  screen top    |:q exit           |
+|p  project      |Q  exit       |:%s/OLD/NEW/     |<Up> up one   |L  screen bottom |                  |
+|s  sync         |ZZ exit       |:s/OLD/NEW/      |k    up one   |M  screen middle |   === vit ===    |
+
+7x116
+|a  add new task |s  sync       |<CR> task info |<PgDn> page down |gg first line |<Sp> down one |@  change context |
+|d  mark as done |t  task cmd   |=    task info |^f     page down |0  first line |<Dn> down one |:report <filter>  |
+|e  edit task    |u  undo last  |/  search fwd  |<PgUp> page up   |G  last line  |j    down one |:N move to N      |
+|f  filter       |A  annotate   |?  search back |^b     page up   |q   exit y/n? |<Up> up one   |:h [pat|cat] help |
+|m  modify       |D  delete     |:![rw] execute |H  screen top    |:q  exit      |k    up one   |^l refresh        |
+|n  next match   |N  prev match |:%s/OLD/NEW/   |L  screen bottom |Q   exit      |h  quick ref  |                  |
+|p  project      |P  priority   |:s/OLD/NEW/    |M  screen middle |ZZ  exit      |  (this file) |    === vit ===   |
+
+6x133
+|a  add new task |p  project   |D  delete        |<CR> task info |:![rw] execute   |:N move to N  |gg first line |@  change context |
+|d  mark as done |q  exit y/n? |N  prev match    |=    task info |<PgDn> page down |<Sp> down one |0  first line |:report <filter>  |
+|e  edit task    |s  sync      |P  priority      |/  search fwd  |^f     page down |<Dn> down one |G  last line  |:h [pat|cat] help |
+|f  filter       |t  task cmd  |H  screen top    |?  search back |<PgUp> page up   |j    down one |:q  exit      |h  quick ref      |
+|m  modify       |u  undo last |L  screen bottom |:%s/OLD/NEW/   |^b     page up   |<Up> up one   |Q   exit      |    (this file)   |
+|n  next match   |A  annotate  |M  screen middle |:s/OLD/NEW/    |^l  refresh      |k    up one   |ZZ  exit      |    === vit ===   |
