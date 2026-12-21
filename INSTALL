@@ -12,5 +12,9 @@ cp build/vit ~/bin/                      # or anywhere on PATH
 Requires perl with Curses, Try::Tiny, Text::CharWidth
 (Debian/Ubuntu: libcurses-perl libtry-tiny-perl libtext-charwidth-perl).
 
+## on Termux (Android)...
+pkg install perl make clang curl ncurses
+./termux-modules.sh                      # builds those modules; several minutes. Again after a new Perl
+
 ## for GTK+ (Gnome) colors...
 add the configuration strings in taskrc-gtk+ to your ~/.taskrc file
