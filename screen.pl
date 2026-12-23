@@ -56,7 +56,7 @@ sub draw_screen {
     my $lcp = $coloured ? &get_color_pair($lfg,$lbg) : $COLOR_REPORT_HEADER;
     $header_win->attron(COLOR_PAIR($lcp));
     &set_attron($header_win,$report_header_attrs[$t]);
-    $header_win->addstr(2,$x,$report_header_tokens[$t]);
+    &put($header_win, 2,$x,$report_header_tokens[$t]);
     &set_attroff($header_win,$report_header_attrs[$t]);
     $header_win->attroff(COLOR_PAIR($lcp));
     $x += length($report_header_tokens[$t]);
@@ -74,7 +74,7 @@ sub draw_screen {
   $str = ' ' x $repeat_count;
 
   &set_attron($header_win,$report_header_attrs[$#report_header_attrs]);
-  $header_win->addstr(2,$x,$str);
+  &put($header_win, 2,$x,$str);
   &set_attroff($header_win,$report_header_attrs[$#report_header_attrs]);
   $header_win->attroff(COLOR_PAIR($COLOR_REPORT_HEADER));
   $header_win->refresh();
@@ -86,7 +86,7 @@ sub draw_screen {
       $str = '~' . ' ' x ($COLS-2);
       $report_win->attron(COLOR_PAIR($COLOR_EMPTY_LINE));
       $report_win->attron(A_BOLD);
-      $report_win->addstr($line,0,$str);
+      &put($report_win, $line,0,$str);
       $report_win->attroff(A_BOLD);
       $report_win->attroff(COLOR_PAIR($COLOR_EMPTY_LINE));
       $line++;
@@ -139,7 +139,7 @@ sub draw_screen {
 sub draw_gutter {
   for my $line ( 0 .. $REPORT_LINES - 1 ) {
     my $i = $display_start_idx + $line;
-    $gutter_win->addstr($line, 0, ( $i <= $#report_tokens && &is_marked($i) ) ? '*' : ' ');
+    &put($gutter_win, $line, 0, ( $i <= $#report_tokens && &is_marked($i) ) ? '*' : ' ');
   }
   $gutter_win->refresh();
 }

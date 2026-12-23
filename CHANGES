@@ -1,3 +1,5 @@
+ Tue Dec 22 2026 - characters beyond Latin-1 (emoji, check marks, CJK) are drawn as themselves: they came out
+                    as control characters and could take the rest of the row with them
  Mon Dec 21 2026 - This is VIT 1.4.12: vit runs on Termux (Android): termux-modules.sh builds the Perl
                     modules it needs; a word with its own background at the end of a row (clog's rules,
                     through tw) no longer runs on to the edge of the screen

@@ -1,22 +1,32 @@
 # Copyright 2012 - 2013, Steve Rader
 # Copyright 2013 - 2018, Scott Kostyshak
 
+# put WIN, ROW, COL, TEXT -- draw TEXT. curses' addstr sends a character beyond
+# Latin-1 as its raw bytes; addstring draws it, given characters, not bytes
+sub put {
+  my ($win,$row,$col,$str) = @_;
+  utf8::decode($str) if ! utf8::is_utf8($str);
+  $win->addstring($row, $col, $str);
+}
+
+#------------------------------------------------------------------
+
 # draw_header_line ROW, LEFT, RIGHT -- and the row's middle (header_mid):
 # centred, else just after LEFT, cut to what fits before RIGHT
 sub draw_header_line {
   my ($row,$lhs,$rhs) = @_;
   my $mid = &header_mid($row);
   my $str = ' ' x $COLS;
-  $header_win->addstr($row, 0, $str);
-  $header_win->addstr($row, 0, $lhs);
-  $header_win->addstr($row, $COLS - length($rhs), $rhs);
+  &put($header_win, $row, 0, $str);
+  &put($header_win, $row, 0, $lhs);
+  &put($header_win, $row, $COLS - length($rhs), $rhs);
   if ( $mid ne '' ) {
     my $lo = length($lhs) + 2;
     my $hi = $COLS - length($rhs) - 2;
     my $x = int(($COLS - length($mid)) / 2);
     $x = $lo if $x < $lo;
     $mid = substr($mid, 0, $hi - $x) if $x + length($mid) > $hi;
-    $header_win->addstr($row, $x, $mid) if $hi - $x > 0 && $mid ne '';
+    &put($header_win, $row, $x, $mid) if $hi - $x > 0 && $mid ne '';
   }
   $header_win->refresh();
 }
@@ -32,9 +42,9 @@ sub header_mid {
 
 sub draw_prompt_line {
   my ($lhs) = @_;
-  $prompt_win->addstr(0, 0, $lhs);
+  &put($prompt_win, 0, 0, $lhs);
   $prompt_win->clrtoeol();
-  $prompt_win->addstr(0, $COLS - length($cursor_position) - 1, $cursor_position);
+  &put($prompt_win, 0, $COLS - length($cursor_position) - 1, $cursor_position);
   $prompt_win->refresh();
 }
 
@@ -42,7 +52,7 @@ sub draw_prompt_line {
 
 sub draw_prompt {
   my ($lhs) = @_;
-  $prompt_win->addstr(0, 0, $lhs);
+  &put($prompt_win, 0, 0, $lhs);
   $prompt_win->clrtoeol();
   $cur_pos = length($lhs);
   $prompt_win->refresh();
@@ -52,7 +62,7 @@ sub draw_prompt {
 
 sub draw_prompt_cur {
   my ($lhs) = @_;
-  $prompt_win->addstr(0, 0, $lhs);
+  &put($prompt_win, 0, 0, $lhs);
   $prompt_win->clrtoeol();
   # the next line calculates the terminal column from the
   # current position in the prompt string; this calculation
@@ -68,14 +78,14 @@ sub draw_prompt_cur {
 sub draw_error_msg {
   beep();
   &audit("ERROR $error_msg");
-  $prompt_win->addstr(0, 0, ' ');
+  &put($prompt_win, 0, 0, ' ');
   $prompt_win->clrtoeol();
   $prompt_win->attron(COLOR_PAIR($COLOR_ERRORS));
   $prompt_win->attron(A_BOLD);
-  $prompt_win->addstr(0, 0, $error_msg);
+  &put($prompt_win, 0, 0, $error_msg);
   $prompt_win->attroff(A_BOLD);
   $prompt_win->attroff(COLOR_PAIR($COLOR_ERRORS));
-  $prompt_win->addstr(0, $COLS - length($cursor_position) - 1, $cursor_position);
+  &put($prompt_win, 0, $COLS - length($cursor_position) - 1, $cursor_position);
   $prompt_win->refresh();
 }
 
@@ -84,10 +94,10 @@ sub draw_error_msg {
 sub draw_feedback_msg {
   my $len = length($feedback_msg);
   my $start = ($COLS/2) - ($len/2) - 3;
-  $prompt_win->addstr(0, 0, ' ');
+  &put($prompt_win, 0, 0, ' ');
   $prompt_win->clrtoeol();
-  $prompt_win->addstr(0, $start, $feedback_msg);
-  $prompt_win->addstr(0, $COLS - length($cursor_position) - 1, $cursor_position);
+  &put($prompt_win, 0, $start, $feedback_msg);
+  &put($prompt_win, 0, $COLS - length($cursor_position) - 1, $cursor_position);
   $prompt_win->refresh();
 }
 
@@ -125,7 +135,7 @@ sub draw_report_line {
     #if ( $t == 0 ) { debug("DRAW tok=$line.$t cp=$cp \"$report_tokens[$i][$t]\""); }
     &set_attron($report_win,$report_attrs[$i][$t]);
     my $tok = $report_tokens[$i][$t];
-    $report_win->addstr($line,$x,$tok);
+    &put($report_win, $line,$x,$tok);
     &set_attroff($report_win,$report_attrs[$i][$t]);
     if ( ! defined $fixed_cp ) {
       $report_win->attroff(COLOR_PAIR($cp));
@@ -166,7 +176,7 @@ sub draw_report_line {
     $report_win->attron(COLOR_PAIR($cp));
   }
   &set_attron($report_win,$report_attrs[$i][$t_row]);
-  $report_win->addstr($line,$x,$str);
+  &put($report_win, $line,$x,$str);
   &set_attroff($report_win,$report_attrs[$i][$t_row]);
   if ( defined $fixed_cp ) {
     $report_win->attroff(COLOR_PAIR($fixed_cp));
@@ -187,7 +197,7 @@ sub flash_current_task {
   $report_win->refresh();
   usleep($flash_delay);
 
-  $report_win->addstr($line,0,' ');
+  &put($report_win, $line,0,' ');
   $report_win->clrtoeol();
   $report_win->refresh();
   usleep($flash_delay);
@@ -196,7 +206,7 @@ sub flash_current_task {
   $report_win->refresh();
   usleep($flash_delay);
 
-  $report_win->addstr($line,0,' ');
+  &put($report_win, $line,0,' ');
   $report_win->clrtoeol();
   $report_win->refresh();
   usleep($flash_delay);
