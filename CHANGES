@@ -1,3 +1,5 @@
+ Wed Dec 23 2026 - Up in a prompt that already shows the only entry in its history no longer stops vit
+                    ("Use of uninitialized value $str"): f, then Up, did it once one filter had been used
  Wed Dec 23 2026 - This is VIT 1.4.13: characters beyond Latin-1 (emoji, check marks, CJK) are drawn as themselves: they came out
                     as control characters and could take the rest of the row with them
  Mon Dec 21 2026 - This is VIT 1.4.12: vit runs on Termux (Android): termux-modules.sh builds the Perl

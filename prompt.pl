@@ -273,6 +273,8 @@ sub prompt_str {
             $histories{$prompt}[0] = $str;
           }
       }
+      # nothing older: the prompt already shows the only entry
+      next if $history_idx >= $#{ $histories{$prompt} };
       $history_idx++;
       $str = $histories{$prompt}[$history_idx];
       &draw_prompt("$prompt$str");
