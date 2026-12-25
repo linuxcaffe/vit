@@ -1,5 +1,7 @@
 # vit
 
+[![tests](https://raw.githubusercontent.com/linuxcaffe/vit/badges/tests-1.3.svg)](https://github.com/linuxcaffe/vit/actions/workflows/tests.yml?query=branch%3A1.3)
+
 A full-screen terminal interface for Taskwarrior 2.6.x with Vim key bindings: an uncluttered view of any
 report, mouse-able, multi-select and a configurable keystroke for each common change.
 
