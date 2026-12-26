@@ -112,7 +112,8 @@ new Perl; it takes several minutes:
 ## Development
 
 `./build.sh` joins `vit.pl` and its parts into `build/vit`; `tests/run.sh` drives the built vit in tmux
-against a throwaway database. A release commits the built `vit` (`./build.sh vit`). See `CLAUDE.md`.
+against a throwaway database; GitHub runs it on the released Taskwarrior 2 and on 2.7 in development. A
+release commits the built `vit` (`./build.sh vit`). See `CLAUDE.md`.
 
 ## History
 

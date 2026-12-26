@@ -1,5 +1,6 @@
-# Every test drives the built vit in a real terminal (tmux), against the released Taskwarrior 2: on two Ubuntus,
-# once started from a terminal and once without one (a test can pass one way and fail the other).
+# Every test drives the built vit in a real terminal (tmux). Against the released Taskwarrior 2 on two Ubuntus,
+# once started from a terminal and once without one (a test can pass one way and fail the other); and against
+# 2.7-dev as it is now, since 2.7 words some messages differently and has recurrence built in.
 name: tests
 on:
   push:
@@ -15,39 +16,50 @@ concurrency:
 
 jobs:
   tests:
-    name: ${{ matrix.os }}, ${{ matrix.from }}
+    name: Taskwarrior ${{ matrix.task }}, ${{ matrix.os }}, ${{ matrix.from }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
+    env:
+      TASK_REF: ${{ matrix.task }}   # what install.sh builds
     outputs:
       passed: ${{ steps.test.outputs.passed }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - {os: ubuntu-24.04, from: no terminal, run: tests/run.sh}
-          - {os: ubuntu-latest, from: from a terminal, run: script -qec tests/run.sh /dev/null}
+          - {task: release, os: ubuntu-24.04, from: no terminal, run: tests/run.sh}
+          - {task: release, os: ubuntu-latest, from: from a terminal, run: script -qec tests/run.sh /dev/null}
+          - {task: 2.7-dev, os: ubuntu-latest, from: no terminal, run: tests/run.sh}
     steps:
       - uses: actions/checkout@v7
       - name: Get the Taskwarrior 2 installer
         run: curl -fsSL --retry 3 https://raw.githubusercontent.com/linuxcaffe/taskwarrior-2.6/main/install.sh -o "$RUNNER_TEMP/install.sh"
-      - name: Name the build by its installer
+      - name: Name the build by its installer, and a branch by its commit
         id: tw
-        run: echo "sha=$(sha256sum "$RUNNER_TEMP/install.sh" | cut -c1-16)" >> "$GITHUB_OUTPUT"
+        run: |
+          sha=$(sha256sum "$RUNNER_TEMP/install.sh" | cut -c1-16)
+          if [ "$TASK_REF" != release ]; then
+            ref=$(git ls-remote --exit-code https://github.com/linuxcaffe/taskwarrior-2.x "refs/heads/$TASK_REF" | cut -c1-16)
+            sha=$sha-$ref
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v6
         id: cache
         with:
           path: ~/tw2
-          key: taskwarrior-${{ runner.os }}-${{ runner.arch }}-${{ steps.tw.outputs.sha }}
+          key: taskwarrior-${{ matrix.os }}-${{ runner.arch }}-${{ steps.tw.outputs.sha }}
       - name: Build Taskwarrior 2
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq cmake g++ uuid-dev libgnutls28-dev
           TASK_PREFIX="$HOME/tw2" bash "$RUNNER_TEMP/install.sh"
-      - name: Check that it's Taskwarrior 2
+      - name: Check that it's the Taskwarrior asked for
+        env:
+          WANT: ${{ matrix.task == 'release' && '2.' || '2.7.' }}
         run: |
           echo "$HOME/tw2/bin" >> "$GITHUB_PATH"
-          "$HOME/tw2/bin/task" --version | tee /dev/stderr | grep -q '^2\.'
+          "$HOME/tw2/bin/task" --version | tee /dev/stderr | grep -q "^${WANT//./\\.}"
       - name: Install what vit and its tests need
         run: |
           sudo apt-get update -qq
