@@ -15,3 +15,11 @@ check "a report name stays a report" bash -c "! grep -q '^$u vt' '$T/tw.log'"
 check "and ran as one" grep -q '^vt rc\.' "$T/tw.log"
 prompt : "theme-switch"
 check "pre-exec wrappers aren't commands" wait_for "command not found"
+# :dash is about every task: it gets no task, only what's typed
+printf 'dash|dash.py|Dashboard|command\n' >> "$HOME/.task/config/.tw_wrappers"
+prompt : "dash"
+check "dash ran" wait_for "Press return"; keys Enter; settle
+check "tw dash, without the selected task" grep -qx "dash" "$T/tw.log"
+prompt : "dash +home"
+check "dash with a filter ran" wait_for "Press return"; keys Enter; settle
+check "tw dash +home" grep -qx "dash +home" "$T/tw.log"

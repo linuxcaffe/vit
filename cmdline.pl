@@ -79,10 +79,14 @@ sub cmd_line {
     &draw_screen();
     return;
   }
-  # tw's command wrappers (ann, deps, checkup, ...) on the selected task
+  # tw's command wrappers (ann, deps, checkup, ...) on the selected task; dash
+  # is about every task, and would show that one alone
   if ( @w && grep { $_ eq $w[0] } &tw_wrappers() ) {
-    my $uuid = &selected_uuid() // return;
-    &shell_exec(['tw', $uuid, @w],'wait');
+    my @on;
+    if ( $w[0] ne 'dash' ) {
+      @on = ( &selected_uuid() // return );
+    }
+    &shell_exec(['tw', @on, @w],'wait');
     $reread_needed = 1;
     return;
   }

@@ -70,7 +70,7 @@ terminal. So tw's own syntax works in `:REPORT FILTER` and `f` (`:@_ next` witho
 - **`t`** opens a `tw ` prompt: dot shortcuts (`tw .`), one-shot contexts and wrappers work there.
 - **`:ann`, `:deps`, `:checkup`, `:nag`, …**: tw's command wrappers run on the selected task
   (`tw <uuid> ann`), read from tw's own list, so new fleet apps appear by themselves. A report name
-  wins a clash.
+  wins a clash. `:dash` is the exception: it shows the whole dashboard, not the selected task's.
 - **Reports open in vit:** with `tw.ui=vit` in a station's `local.rc`, a `tw` report on a
   terminal opens in vit (a bare `tw` too); `tw -V` opens one once. Never into a pipe, never from
   inside vit.

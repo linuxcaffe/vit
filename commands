@@ -9,6 +9,7 @@
  cmd   t               prepend the command prompt with ":!rw tw " (":!rw task " without tw)
  cmd   @               context: a "tw @" prompt (cmx, @+, @-, @0, @@), or "task context " without tw
  cmd   :WORD [ARGS]    a tw command wrapper (ann, deps, checkup, ...) on the current task
+ cmd   :dash [FILTER]  the dashboard (tw dash): every task in the context, or those the filter matches
  cmd   :s/OLD/NEW/     change OLD to NEW in the current task's description
  cmd   :%s/OLD/NEW/    change OLD to NEW in the current task's description
  cmd   D               denotate if over annotation, delete task if on first line
