@@ -341,7 +341,9 @@ sub shell_exec {
   }
   waitpid($pid, 0) if defined $pid;
   my $status = $?;
-  my $success = &exited_successfully($status);
+  my $left = ( $mode eq 'pick' && $status >> 8 == 130 );   # the picker, with nothing chosen
+  $mode = 'wait' if $mode eq 'pick' && ! $left;
+  my $success = $left || &exited_successfully($status);
   # two reasons to wait:
   # - an error occurred
   # - $mode is wait and the user didn't specify nowait in config file

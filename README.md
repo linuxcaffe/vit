@@ -38,6 +38,9 @@ any columns, your taskrc's colors: nothing to configure twice.
   marks a range (`V` from the keyboard), the wheel scrolls. Many terminals keep shift-click and the right
   button for themselves; `V` and ctrl-click always work. `set mouse=no` in the vitrc gives the mouse
   back to the terminal, for copying text without holding Shift
+- **`>`** finds a task as you type, among all the open ones in the context, not only the report's: Enter
+  shows it, Ctrl-E edits, Ctrl-S starts or stops, Ctrl-X marks it done, Esc comes back. `:fzf garden` and
+  `:fzf +work` start with a search or a filter. It needs [fzf](https://github.com/junegunn/fzf) and tw-fzf
 - **`s`** syncs: `gittw sync` when gittw is installed, else `task sync`
 - **`@`** changes the context (the header shows the active one)
 - **`:h`** shows all the keys; `:h TEXT` the lines containing TEXT

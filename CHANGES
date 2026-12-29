@@ -1,3 +1,5 @@
+ Tue Dec 29 2026 - > finds a task as you type (tw-fzf), in the report's context, and shows, edits, starts or finishes it;
+                    :fzf WORDS starts with a search or a filter
  Sat Dec 26 2026 - :dash shows the whole dashboard (tw dash), and takes a filter (:dash +home): it was given the
                     selected task, like the other tw wrappers, and showed that one alone
  Wed Dec 23 2026 - This is VIT 1.4.14: Up in a prompt that already shows the only entry in its history no longer stops vit

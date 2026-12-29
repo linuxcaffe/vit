@@ -235,6 +235,11 @@ sub getch_loop {
         last CASE;
       }
 
+      if ( $ch eq '>' ) {
+        &task_pick();
+        last CASE;
+      }
+
       if ( $ch eq ':' ) {
         &cmd_line(':');
         last CASE;

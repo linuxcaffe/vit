@@ -503,4 +503,20 @@ sub shell_command {
   &shell_exec($cmd,"$wait");
 }
 
+#------------------------------------------------------------------
+# task_pick WORDS -- find a task as you type (tw-fzf, a fleet app), in the
+# context the report has; the picker shows it or changes it. Leaving it with
+# Esc comes straight back
+
+sub task_pick {
+  if ( ! &on_path('tw-fzf') || ! &on_path('fzf') ) {
+    $error_msg = 'Finding tasks needs fzf and tw-fzf.';
+    &draw_error_msg();
+    return;
+  }
+  my $context = $context_name ne '' ? $context_name : 'none';
+  &shell_exec(['tw-fzf', "--context=$context", @_],'pick');
+  $reread_needed = 1;
+}
+
 return 1;

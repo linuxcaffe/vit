@@ -32,6 +32,9 @@ $XDG_RUNTIME_DIR/vit/vit_audit.log (~/.cache/vit/ without XDG_RUNTIME_DIR).
  cmd   m STRING        modify the current task
  cmd   :![rw] STRING   execute "STRING" in shell. 'r' rereads, 'w' waits
  cmd   t               prepend the command prompt with ":!rw task "
+ cmd   >               find a task as you type (tw-fzf): Enter shows it, Ctrl-E edits, Ctrl-S starts
+                       or stops, Ctrl-X marks it done
+ cmd   :fzf [WORDS]    the same, starting with a search or a filter (:fzf garden, :fzf +work)
  cmd   :s/OLD/NEW/     change OLD to NEW in the current task's description
  cmd   :%s/OLD/NEW/    change OLD to NEW in the current task's description
  cmd   D               denotate if over annotation, delete task if on first line

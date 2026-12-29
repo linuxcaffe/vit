@@ -10,6 +10,9 @@
  cmd   @               context: a "tw @" prompt (cmx, @+, @-, @0, @@), or "task context " without tw
  cmd   :WORD [ARGS]    a tw command wrapper (ann, deps, checkup, ...) on the current task
  cmd   :dash [FILTER]  the dashboard (tw dash): every task in the context, or those the filter matches
+ cmd   >               find a task as you type (tw-fzf): Enter shows it, Ctrl-E edits, Ctrl-S starts
+                       or stops, Ctrl-X marks it done.  / searches the report, > every open task in the context
+ cmd   :fzf [WORDS]    the same, starting with a search or a filter (:fzf garden, :fzf +work)
  cmd   :s/OLD/NEW/     change OLD to NEW in the current task's description
  cmd   :%s/OLD/NEW/    change OLD to NEW in the current task's description
  cmd   D               denotate if over annotation, delete task if on first line
