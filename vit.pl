@@ -147,6 +147,10 @@ my $burndown = "no";
 my $confirmation = 1;
 my $nowait = undef;
 my $mouse = 1;
+our $touch = defined $ENV{'TERMUX_VERSION'};   # a phone: taps, timed by vit (mouse.pl)
+our $tap_time = 0.5;          # seconds between the two taps of a double one
+our ($tap_idx, $tap_at);      # the last tap: its line in the report, and when
+our $tap_open = 0;            # a double tap, not yet released
 my $nicedates_vitrc;       # set nicedates=yes|no: overrides the taskrc's nicedates=
 
 require 'args.pl';

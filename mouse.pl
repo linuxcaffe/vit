@@ -5,12 +5,20 @@
 # moves the selection three lines. Clicks inside a prompt are dropped
 # (prompt_getch). ncurses gives the mouse back to the terminal while vit is
 # suspended (shell_exec) and takes it again on return.
+#
+# Taps ($touch: in Termux). ncurses only takes a press and release within 1/6 s for a click, and
+# two of those as close for a double one. That suits a mouse, but a finger is slower, and
+# what's missed is dropped. So there vit asks for the plain presses and releases, and times them
+# itself: a second press within $tap_time seconds, on the same line or the next one up or
+# down, means the first one's task.
 
 # init_mouse -- from init_curses
 sub init_mouse {
   return if ! $mouse;
   my $old = 0;
-  mousemask(BUTTON1_CLICKED | BUTTON1_DOUBLE_CLICKED | BUTTON3_CLICKED
+  mouseinterval(0) if $touch;
+  mousemask(( $touch ? BUTTON1_PRESSED | BUTTON1_RELEASED | BUTTON3_PRESSED
+                     : BUTTON1_CLICKED | BUTTON1_DOUBLE_CLICKED | BUTTON3_CLICKED )
             | BUTTON4_PRESSED | &button5_pressed(), $old);
 }
 
@@ -28,21 +36,45 @@ sub mouse_event {
   &audit("Mouse: x=$x y=$y buttons=" . sprintf('%#x', $b));
   if ( $b & BUTTON4_PRESSED ) { &move_selection(-3); return; }
   if ( $b & &button5_pressed() ) { &move_selection(3); return; }
+  if ( $touch && &tap_released($b) ) { return; }
   my ($top, $left);
   $report_win->getbegyx($top, $left);
   my $line = $y - $top;
   return if $line < 0 || $line >= $REPORT_LINES;
   my $i = $display_start_idx + $line;
+  return if $touch && &second_tap($b, $i);
   return if $i > $#report_tokens;
   $task_selected_idx = $i;
   $refresh_needed = 1;
   if ( $b & BUTTON1_DOUBLE_CLICKED ) {
     &task_show_info();
-  } elsif ( $b & BUTTON3_CLICKED || ( $b & BUTTON1_CLICKED && $b & BUTTON_CTRL ) ) {
+  } elsif ( $b & ( BUTTON3_CLICKED | BUTTON3_PRESSED ) || $b & BUTTON_CTRL ) {
     &toggle_mark_here();
-  } elsif ( $b & BUTTON1_CLICKED && $b & BUTTON_SHIFT ) {
+  } elsif ( $b & BUTTON_SHIFT ) {
     &mark_range();
   }
+}
+
+# tap_released BUTTONS -- true for a release. The info opens here, at the second tap's
+# release, or the pager would read that as keys
+sub tap_released {
+  my ($b) = @_;
+  my $released = $b & BUTTON1_RELEASED;
+  my $open = $released && $tap_open;
+  $tap_open = 0;
+  &task_show_info() if $open;
+  return $released;
+}
+
+# second_tap BUTTONS, LINE -- true when this press makes a double tap with the one before
+sub second_tap {
+  my ($b, $i) = @_;
+  my $plain = $b & BUTTON1_PRESSED && ! ( $b & ( BUTTON_CTRL | BUTTON_SHIFT ) );
+  my $now = Time::HiRes::time();
+  $tap_open = $plain && defined $tap_idx && $now - $tap_at <= $tap_time
+              && $tap_idx == $task_selected_idx && abs($i - $tap_idx) <= 1;
+  ($tap_idx, $tap_at) = $plain && ! $tap_open && $i <= $#report_tokens ? ($i, $now) : ();
+  return $tap_open;
 }
 
 # move_selection N -- N lines down (up when negative), stopping at the ends;

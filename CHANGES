@@ -1,3 +1,5 @@
+ Wed Dec 30 2026 - in Termux, taps register: a slow one counts, and the second of a double tap may come up to
+                    half a second later and a line off (ncurses wanted both within 1/6 s)
  Wed Dec 30 2026 - Enter and = show the info in less where the taskrc has pager.info=less (Taskwarrior 2.7), and q
                     comes straight back to the report, with no "Press return to continue"
  Tue Dec 29 2026 - > finds a task as you type (tw-fzf), in the report's context, and shows, edits, starts or finishes it;
