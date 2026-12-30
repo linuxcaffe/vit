@@ -62,7 +62,16 @@ sub task_show_info {
     $reread_needed = 1;
   } else {
     my $uuid = &selected_uuid() // return;
-    &shell_exec([&ui(), $uuid, 'information'],'forcewait');
+    # Through less (the taskrc's pager.info, Taskwarrior 2.7), q is enough. less waits even for a short
+    # info (-+F), and leaves a file once it has been read; without that file, vit waits as ever
+    my @rc = ();
+    my $read = &spool_dir() . '/info-read';
+    unlink $read;
+    my $pager = ( &task_version('major.minor') // '' ) =~ /^2\.([7-9]|\d\d)/ ? &task_get('rc.pager.info') : '';
+    if ( $pager =~ m{^(\S*/)?less(\s+[\w+=-]+)*\s*$} ) {
+      @rc = ( "rc.pager.info=$pager -+F && : > " . quote_args($read) );
+    }
+    &shell_exec([&ui(), $uuid, 'information', @rc], 'forcewait', undef, $read);
   }
 }
 

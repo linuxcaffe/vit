@@ -25,7 +25,7 @@ any columns, your taskrc's colors: nothing to configure twice.
   and Enter on a project
 - **Changing the selected task:** `a` add, `d` done, `b` start/stop, `A` annotate, `D` delete (or denotate
   on an annotation line), `m` modify, `P` priority, `p` project, `T` tags, `w` wait, `e` edit, `u` undo,
-  `=` or Enter for its information
+  `=` or Enter for its information (from the top, in `less`, with Taskwarrior 2.7 and `pager.info=less -FRX`)
 - **Several at once:** Spacebar marks a task (and moves to the next); with tasks marked, `d` `D` `m` `P`
   `p` `T` `w` `A` act on all of them, after vit asks, then the marks clear. Esc clears them by hand.
   Marked lines are black on yellow with a `*` beside them (`color.vit.marked` in your taskrc)

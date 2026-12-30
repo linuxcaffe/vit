@@ -308,15 +308,16 @@ sub exited_successfully {
 }
 
 #------------------------------------------------------------------
-# shell_exec CMD, MODE, SHOW -- run CMD in the terminal (curses suspended);
-# SHOW: print CMD first (vit -audit always does).
+# shell_exec CMD, MODE, SHOW, READ -- run CMD in the terminal (curses suspended);
+# SHOW: print CMD first (vit -audit always does). READ: a file that CMD leaves
+# when its output was read in a pager, so "Press return" isn't needed.
 # CMD is an array ref of argv (no shell), or a string for /bin/sh (the
 # user's :! commands, spooled hook commands). Hooks get a real terminal:
 # TW_NOINTERACT and the rest of the no-terminal contract are cleared.
 # Returns the exit status.
 
 sub shell_exec {
-  my ($cmd,$mode,$show) = @_;
+  my ($cmd,$mode,$show,$read) = @_;
   endwin();
   if ( $clear ne 'NOT_FOUND' ) { system { $clear } $clear; }
   my $shown = ref($cmd) ? quote_args(@$cmd) : $cmd;
@@ -344,6 +345,7 @@ sub shell_exec {
   my $left = ( $mode eq 'pick' && $status >> 8 == 130 );   # the picker, with nothing chosen
   $mode = 'wait' if $mode eq 'pick' && ! $left;
   my $success = $left || &exited_successfully($status);
+  $mode = 'no-wait' if defined $read && unlink($read);     # read in a pager, and left with q
   # two reasons to wait:
   # - an error occurred
   # - $mode is wait and the user didn't specify nowait in config file
