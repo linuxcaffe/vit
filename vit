@@ -2,7 +2,7 @@
 #
 # VIT - Visual Interactive Taskwarrior
 #
-# 1.4.14
+# 1.4.16
 #
 # Copyright 2012 - 2013, Steve Rader
 # Copyright 2013 - 2018, Scott Kostyshak
@@ -123,7 +123,7 @@ our $tasks_completed = 0;
 our $tasks_pending = 0;
 our $task_selected_idx = 0;
 our $titlebar = 0;
-our $version = '1.4.14';
+our $version = '1.4.16';
 our $REPORT_LINES;
 our $REPORT_COLS;
 
@@ -147,6 +147,10 @@ my $burndown = "no";
 my $confirmation = 1;
 my $nowait = undef;
 my $mouse = 1;
+our $touch = defined $ENV{'TERMUX_VERSION'};   # a phone: taps, timed by vit (mouse.pl)
+our $tap_time = 0.5;          # seconds between the two taps of a double one
+our ($tap_idx, $tap_at);      # the last tap: its line in the report, and when
+our $tap_open = 0;            # a double tap, not yet released
 my $nicedates_vitrc;       # set nicedates=yes|no: overrides the taskrc's nicedates=
 
 
@@ -302,10 +306,19 @@ sub cmd_line {
     &draw_screen();
     return;
   }
-  # tw's command wrappers (ann, deps, checkup, ...) on the selected task
+  if ( @w && $w[0] eq 'fzf' ) {
+    shift @w;
+    &task_pick(@w);
+    return;
+  }
+  # tw's command wrappers (ann, deps, checkup, ...) on the selected task; dash
+  # is about every task, and would show that one alone
   if ( @w && grep { $_ eq $w[0] } &tw_wrappers() ) {
-    my $uuid = &selected_uuid() // return;
-    &shell_exec(['tw', $uuid, @w],'wait');
+    my @on;
+    if ( $w[0] ne 'dash' ) {
+      @on = ( &selected_uuid() // return );
+    }
+    &shell_exec(['tw', @on, @w],'wait');
     $reread_needed = 1;
     return;
   }
@@ -400,7 +413,16 @@ sub task_show_info {
     $reread_needed = 1;
   } else {
     my $uuid = &selected_uuid() // return;
-    &shell_exec([&ui(), $uuid, 'information'],'forcewait');
+    # Through less (the taskrc's pager.info, Taskwarrior 2.7), q is enough. less waits even for a short
+    # info (-+F), and leaves a file once it has been read; without that file, vit waits as ever
+    my @rc = ();
+    my $read = &spool_dir() . '/info-read';
+    unlink $read;
+    my $pager = ( &task_version('major.minor') // '' ) =~ /^2\.([7-9]|\d\d)/ ? &task_get('rc.pager.info') : '';
+    if ( $pager =~ m{^(\S*/)?less(\s+[\w+=-]+)*\s*$} ) {
+      @rc = ( "rc.pager.info=$pager -+F && : > " . quote_args($read) );
+    }
+    &shell_exec([&ui(), $uuid, 'information', @rc], 'forcewait', undef, $read);
   }
 }
 
@@ -839,6 +861,22 @@ sub shell_command {
   $cmd =~ s/%TASKARGS/&quote_args(&command_args())/ge;
 
   &shell_exec($cmd,"$wait");
+}
+
+#------------------------------------------------------------------
+# task_pick WORDS -- find a task as you type (tw-fzf, a fleet app), in the
+# context the report has; the picker shows it or changes it. Leaving it with
+# Esc comes straight back
+
+sub task_pick {
+  if ( ! &on_path('tw-fzf') || ! &on_path('fzf') ) {
+    $error_msg = 'Finding tasks needs fzf and tw-fzf.';
+    &draw_error_msg();
+    return;
+  }
+  my $context = $context_name ne '' ? $context_name : 'none';
+  &shell_exec(['tw-fzf', "--context=$context", @_],'pick');
+  $reread_needed = 1;
 }
 
 ########################################################
@@ -1697,15 +1735,16 @@ sub exited_successfully {
 }
 
 #------------------------------------------------------------------
-# shell_exec CMD, MODE, SHOW -- run CMD in the terminal (curses suspended);
-# SHOW: print CMD first (vit -audit always does).
+# shell_exec CMD, MODE, SHOW, READ -- run CMD in the terminal (curses suspended);
+# SHOW: print CMD first (vit -audit always does). READ: a file that CMD leaves
+# when its output was read in a pager, so "Press return" isn't needed.
 # CMD is an array ref of argv (no shell), or a string for /bin/sh (the
 # user's :! commands, spooled hook commands). Hooks get a real terminal:
 # TW_NOINTERACT and the rest of the no-terminal contract are cleared.
 # Returns the exit status.
 
 sub shell_exec {
-  my ($cmd,$mode,$show) = @_;
+  my ($cmd,$mode,$show,$read) = @_;
   endwin();
   if ( $clear ne 'NOT_FOUND' ) { system { $clear } $clear; }
   my $shown = ref($cmd) ? quote_args(@$cmd) : $cmd;
@@ -1730,7 +1769,10 @@ sub shell_exec {
   }
   waitpid($pid, 0) if defined $pid;
   my $status = $?;
-  my $success = &exited_successfully($status);
+  my $left = ( $mode eq 'pick' && $status >> 8 == 130 );   # the picker, with nothing chosen
+  $mode = 'wait' if $mode eq 'pick' && ! $left;
+  my $success = $left || &exited_successfully($status);
+  $mode = 'no-wait' if defined $read && unlink($read);     # read in a pager, and left with q
   # two reasons to wait:
   # - an error occurred
   # - $mode is wait and the user didn't specify nowait in config file
@@ -1982,6 +2024,11 @@ sub getch_loop {
       if ( $ch eq '?' ) {
         $search_direction = 0;
         &start_search();
+        last CASE;
+      }
+
+      if ( $ch eq '>' ) {
+        &task_pick();
         last CASE;
       }
 
@@ -2249,12 +2296,20 @@ sub ungetstr {
 # moves the selection three lines. Clicks inside a prompt are dropped
 # (prompt_getch). ncurses gives the mouse back to the terminal while vit is
 # suspended (shell_exec) and takes it again on return.
+#
+# Taps ($touch: in Termux). ncurses only takes a press and release within 1/6 s for a click, and
+# two of those as close for a double one. That suits a mouse, but a finger is slower, and
+# what's missed is dropped. So there vit asks for the plain presses and releases, and times them
+# itself: a second press within $tap_time seconds, on the same line or the next one up or
+# down, means the first one's task.
 
 # init_mouse -- from init_curses
 sub init_mouse {
   return if ! $mouse;
   my $old = 0;
-  mousemask(BUTTON1_CLICKED | BUTTON1_DOUBLE_CLICKED | BUTTON3_CLICKED
+  mouseinterval(0) if $touch;
+  mousemask(( $touch ? BUTTON1_PRESSED | BUTTON1_RELEASED | BUTTON3_PRESSED
+                     : BUTTON1_CLICKED | BUTTON1_DOUBLE_CLICKED | BUTTON3_CLICKED )
             | BUTTON4_PRESSED | &button5_pressed(), $old);
 }
 
@@ -2272,21 +2327,45 @@ sub mouse_event {
   &audit("Mouse: x=$x y=$y buttons=" . sprintf('%#x', $b));
   if ( $b & BUTTON4_PRESSED ) { &move_selection(-3); return; }
   if ( $b & &button5_pressed() ) { &move_selection(3); return; }
+  if ( $touch && &tap_released($b) ) { return; }
   my ($top, $left);
   $report_win->getbegyx($top, $left);
   my $line = $y - $top;
   return if $line < 0 || $line >= $REPORT_LINES;
   my $i = $display_start_idx + $line;
+  return if $touch && &second_tap($b, $i);
   return if $i > $#report_tokens;
   $task_selected_idx = $i;
   $refresh_needed = 1;
   if ( $b & BUTTON1_DOUBLE_CLICKED ) {
     &task_show_info();
-  } elsif ( $b & BUTTON3_CLICKED || ( $b & BUTTON1_CLICKED && $b & BUTTON_CTRL ) ) {
+  } elsif ( $b & ( BUTTON3_CLICKED | BUTTON3_PRESSED ) || $b & BUTTON_CTRL ) {
     &toggle_mark_here();
-  } elsif ( $b & BUTTON1_CLICKED && $b & BUTTON_SHIFT ) {
+  } elsif ( $b & BUTTON_SHIFT ) {
     &mark_range();
   }
+}
+
+# tap_released BUTTONS -- true for a release. The info opens here, at the second tap's
+# release, or the pager would read that as keys
+sub tap_released {
+  my ($b) = @_;
+  my $released = $b & BUTTON1_RELEASED;
+  my $open = $released && $tap_open;
+  $tap_open = 0;
+  &task_show_info() if $open;
+  return $released;
+}
+
+# second_tap BUTTONS, LINE -- true when this press makes a double tap with the one before
+sub second_tap {
+  my ($b, $i) = @_;
+  my $plain = $b & BUTTON1_PRESSED && ! ( $b & ( BUTTON_CTRL | BUTTON_SHIFT ) );
+  my $now = Time::HiRes::time();
+  $tap_open = $plain && defined $tap_idx && $now - $tap_at <= $tap_time
+              && $tap_idx == $task_selected_idx && abs($i - $tap_idx) <= 1;
+  ($tap_idx, $tap_at) = $plain && ! $tap_open && $i <= $#report_tokens ? ($i, $now) : ();
+  return $tap_open;
 }
 
 # move_selection N -- N lines down (up when negative), stopping at the ends;
@@ -3735,6 +3814,10 @@ __DATA__
  cmd   t               prepend the command prompt with ":!rw tw " (":!rw task " without tw)
  cmd   @               context: a "tw @" prompt (cmx, @+, @-, @0, @@), or "task context " without tw
  cmd   :WORD [ARGS]    a tw command wrapper (ann, deps, checkup, ...) on the current task
+ cmd   :dash [FILTER]  the dashboard (tw dash): every task in the context, or those the filter matches
+ cmd   >               find a task as you type (tw-fzf): Enter shows it, Ctrl-E edits, Ctrl-S starts
+                       or stops, Ctrl-X marks it done.  / searches the report, > every open task in the context
+ cmd   :fzf [WORDS]    the same, starting with a search or a filter (:fzf garden, :fzf +work)
  cmd   :s/OLD/NEW/     change OLD to NEW in the current task's description
  cmd   :%s/OLD/NEW/    change OLD to NEW in the current task's description
  cmd   D               denotate if over annotation, delete task if on first line
