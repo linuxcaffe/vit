@@ -9,7 +9,8 @@
 # Taps ($touch: in Termux). ncurses only takes a press and release within 1/6 s for a click, and
 # two of those as close for a double one. That suits a mouse, but a finger is slower, and
 # what's missed is dropped. So there vit asks for the plain presses and releases, and times them
-# itself: a second press within $tap_time seconds, on the same line or the next one up or
+# itself (a release alone is a tap too: Termux sends both at once, and ncurses may drop the
+# press): a second press within $tap_time seconds, on the same line or the next one up or
 # down, means the first one's task.
 
 # init_mouse -- from init_curses
@@ -36,7 +37,22 @@ sub mouse_event {
   &audit("Mouse: x=$x y=$y buttons=" . sprintf('%#x', $b));
   if ( $b & BUTTON4_PRESSED ) { &move_selection(-3); return; }
   if ( $b & &button5_pressed() ) { &move_selection(3); return; }
-  if ( $touch && &tap_released($b) ) { return; }
+  if ( $touch && $b & BUTTON1_RELEASED ) {
+    my $whole = ! $tap_down;
+    $tap_down = 0;
+    if ( ! $whole ) { &tap_released(); return; }
+    $b = $b & ~BUTTON1_RELEASED | BUTTON1_PRESSED;
+    &mouse_press($b, $y);
+    &tap_released();
+    return;
+  }
+  $tap_down = $b & BUTTON1_PRESSED if $touch;
+  &mouse_press($b, $y);
+}
+
+# mouse_press BUTTONS, ROW -- a click, or a tap's press, on the screen's line ROW
+sub mouse_press {
+  my ($b, $y) = @_;
   my ($top, $left);
   $report_win->getbegyx($top, $left);
   my $line = $y - $top;
@@ -55,15 +71,12 @@ sub mouse_event {
   }
 }
 
-# tap_released BUTTONS -- true for a release. The info opens here, at the second tap's
+# tap_released -- the info opens here, at the second tap's
 # release, or the pager would read that as keys
 sub tap_released {
-  my ($b) = @_;
-  my $released = $b & BUTTON1_RELEASED;
-  my $open = $released && $tap_open;
+  my $open = $tap_open;
   $tap_open = 0;
   &task_show_info() if $open;
-  return $released;
 }
 
 # second_tap BUTTONS, LINE -- true when this press makes a double tap with the one before

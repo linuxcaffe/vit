@@ -86,6 +86,7 @@ our @tag_types = ();
 our $prompt_win;
 our $refresh_needed = 0;
 our $reread_needed = 0;
+our $report_read_cols = 0;    # the width the report was read for
 our $report_descr = 'unknown';
 our $report_win;
 our @report_header_tokens = ();
@@ -150,6 +151,7 @@ my $mouse = 1;
 our $touch = defined $ENV{'TERMUX_VERSION'};   # a phone: taps, timed by vit (mouse.pl)
 our $tap_time = 0.5;          # seconds between the two taps of a double one
 our ($tap_idx, $tap_at);      # the last tap: its line in the report, and when
+our $tap_down = 0;            # a press whose release hasn't come yet
 our $tap_open = 0;            # a double tap, not yet released
 my $nicedates_vitrc;       # set nicedates=yes|no: overrides the taskrc's nicedates=
 

@@ -1,3 +1,8 @@
+ Wed Dec 30 2026 - This is VIT 1.4.17: taps in Termux work, and a resize no longer scatters colours
+ Wed Dec 30 2026 - in Termux, taps work: it sends a tap's press and release together, ncurses passed on the release
+                    alone, and vit ignored that (1.4.16's slower double tap never got its first one)
+ Wed Dec 30 2026 - after a resize the report is read again for the new width: the old one's lines were drawn on, and
+                    their ends and colours landed on other lines; a dragged edge reads it once, at the end
  Wed Dec 30 2026 - This is VIT 1.4.16: info in less and one q back, taps in Termux; and what 1.4.15 announced but didn't
                     contain (its vit was still 1.4.14): > and :fzf, and :dash showing the whole dashboard
  Wed Dec 30 2026 - in Termux, taps register: a slow one counts, and the second of a double tap may come up to

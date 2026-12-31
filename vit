@@ -2,7 +2,7 @@
 #
 # VIT - Visual Interactive Taskwarrior
 #
-# 1.4.16
+# 1.4.17
 #
 # Copyright 2012 - 2013, Steve Rader
 # Copyright 2013 - 2018, Scott Kostyshak
@@ -86,6 +86,7 @@ our @tag_types = ();
 our $prompt_win;
 our $refresh_needed = 0;
 our $reread_needed = 0;
+our $report_read_cols = 0;    # the width the report was read for
 our $report_descr = 'unknown';
 our $report_win;
 our @report_header_tokens = ();
@@ -123,7 +124,7 @@ our $tasks_completed = 0;
 our $tasks_pending = 0;
 our $task_selected_idx = 0;
 our $titlebar = 0;
-our $version = '1.4.16';
+our $version = '1.4.17';
 our $REPORT_LINES;
 our $REPORT_COLS;
 
@@ -150,6 +151,7 @@ my $mouse = 1;
 our $touch = defined $ENV{'TERMUX_VERSION'};   # a phone: taps, timed by vit (mouse.pl)
 our $tap_time = 0.5;          # seconds between the two taps of a double one
 our ($tap_idx, $tap_at);      # the last tap: its line in the report, and when
+our $tap_down = 0;            # a press whose release hasn't come yet
 our $tap_open = 0;            # a double tap, not yet released
 my $nicedates_vitrc;       # set nicedates=yes|no: overrides the taskrc's nicedates=
 
@@ -2101,12 +2103,15 @@ sub getch_loop {
       }
       if ( $ch eq 'Z' ) { last CASE; }
       if ( $ch eq KEY_RESIZE ) {
-        # FIXME resize
-        # this code chunk is also in prompt.pl
+        # a new width reads the report again, below; while the edge is still being dragged, only the last
+        # one does. A new height alone (a phone's keyboard) just draws
         if ( $LINES > 1 ) {
           &audit("Received KEY_RESIZE. Going to refresh.");
           &init_curses('refresh');
-          &draw_screen();
+          next if &resized_again();
+          $display_start_idx = $task_selected_idx - $REPORT_LINES + 1
+            if $task_selected_idx >= $display_start_idx + $REPORT_LINES;
+          $refresh_needed = 1;
         } else {
           &audit("Received KEY_RESIZE, but terminal height ($LINES) too
             small to refresh.");
@@ -2124,10 +2129,20 @@ sub getch_loop {
       $input_mode = 'cmd';
     }
     $prev_ch = $ch;
+    # resized, here, in a prompt or while a command had the terminal
+    $reread_needed = 1 if $REPORT_COLS != $report_read_cols && $LINES > 1;
     if ( $reread_needed ) { &read_report('refresh'); }
     if ( $refresh_needed || $reread_needed ) { &draw_screen(); }
 
   }
+}
+
+# resized_again -- true when the terminal changes size again within 0.15 s: its signal
+# interrupts the wait, and getch then gives the next KEY_RESIZE
+sub resized_again {
+  my $in = '';
+  vec($in, fileno(STDIN), 1) = 1;
+  return select($in, undef, undef, 0.15) == -1;
 }
 
 ########################################################
@@ -2300,7 +2315,8 @@ sub ungetstr {
 # Taps ($touch: in Termux). ncurses only takes a press and release within 1/6 s for a click, and
 # two of those as close for a double one. That suits a mouse, but a finger is slower, and
 # what's missed is dropped. So there vit asks for the plain presses and releases, and times them
-# itself: a second press within $tap_time seconds, on the same line or the next one up or
+# itself (a release alone is a tap too: Termux sends both at once, and ncurses may drop the
+# press): a second press within $tap_time seconds, on the same line or the next one up or
 # down, means the first one's task.
 
 # init_mouse -- from init_curses
@@ -2327,7 +2343,22 @@ sub mouse_event {
   &audit("Mouse: x=$x y=$y buttons=" . sprintf('%#x', $b));
   if ( $b & BUTTON4_PRESSED ) { &move_selection(-3); return; }
   if ( $b & &button5_pressed() ) { &move_selection(3); return; }
-  if ( $touch && &tap_released($b) ) { return; }
+  if ( $touch && $b & BUTTON1_RELEASED ) {
+    my $whole = ! $tap_down;
+    $tap_down = 0;
+    if ( ! $whole ) { &tap_released(); return; }
+    $b = $b & ~BUTTON1_RELEASED | BUTTON1_PRESSED;
+    &mouse_press($b, $y);
+    &tap_released();
+    return;
+  }
+  $tap_down = $b & BUTTON1_PRESSED if $touch;
+  &mouse_press($b, $y);
+}
+
+# mouse_press BUTTONS, ROW -- a click, or a tap's press, on the screen's line ROW
+sub mouse_press {
+  my ($b, $y) = @_;
   my ($top, $left);
   $report_win->getbegyx($top, $left);
   my $line = $y - $top;
@@ -2346,15 +2377,12 @@ sub mouse_event {
   }
 }
 
-# tap_released BUTTONS -- true for a release. The info opens here, at the second tap's
+# tap_released -- the info opens here, at the second tap's
 # release, or the pager would read that as keys
 sub tap_released {
-  my ($b) = @_;
-  my $released = $b & BUTTON1_RELEASED;
-  my $open = $released && $tap_open;
+  my $open = $tap_open;
   $tap_open = 0;
   &task_show_info() if $open;
-  return $released;
 }
 
 # second_tap BUTTONS, LINE -- true when this press makes a double tap with the one before
@@ -3125,6 +3153,7 @@ sub inner_read_report {
   *IN = &task_open({ read => 1, ui => 1, errfile => $errf->filename }, &command_args(),
                    "rc.defaultwidth=$REPORT_COLS", 'rc.defaultheight=0', 'rc._forcecolor=on',
                    $nice ? ( 'rc.dateformat.report=' . &nice_dateformat() ) : ());
+  $report_read_cols = $REPORT_COLS;
   my @lines = map { chop; &decode_utf8($_) } <IN>;
   close(IN);
   @lines = &nice_lines(@lines) if $nice;

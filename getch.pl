@@ -309,12 +309,15 @@ sub getch_loop {
       }
       if ( $ch eq 'Z' ) { last CASE; }
       if ( $ch eq KEY_RESIZE ) {
-        # FIXME resize
-        # this code chunk is also in prompt.pl
+        # a new width reads the report again, below; while the edge is still being dragged, only the last
+        # one does. A new height alone (a phone's keyboard) just draws
         if ( $LINES > 1 ) {
           &audit("Received KEY_RESIZE. Going to refresh.");
           &init_curses('refresh');
-          &draw_screen();
+          next if &resized_again();
+          $display_start_idx = $task_selected_idx - $REPORT_LINES + 1
+            if $task_selected_idx >= $display_start_idx + $REPORT_LINES;
+          $refresh_needed = 1;
         } else {
           &audit("Received KEY_RESIZE, but terminal height ($LINES) too
             small to refresh.");
@@ -332,10 +335,20 @@ sub getch_loop {
       $input_mode = 'cmd';
     }
     $prev_ch = $ch;
+    # resized, here, in a prompt or while a command had the terminal
+    $reread_needed = 1 if $REPORT_COLS != $report_read_cols && $LINES > 1;
     if ( $reread_needed ) { &read_report('refresh'); }
     if ( $refresh_needed || $reread_needed ) { &draw_screen(); }
 
   }
+}
+
+# resized_again -- true when the terminal changes size again within 0.15 s: its signal
+# interrupts the wait, and getch then gives the next KEY_RESIZE
+sub resized_again {
+  my $in = '';
+  vec($in, fileno(STDIN), 1) = 1;
+  return select($in, undef, undef, 0.15) == -1;
 }
 
 return 1;

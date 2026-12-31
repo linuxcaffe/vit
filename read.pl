@@ -175,6 +175,7 @@ sub inner_read_report {
   *IN = &task_open({ read => 1, ui => 1, errfile => $errf->filename }, &command_args(),
                    "rc.defaultwidth=$REPORT_COLS", 'rc.defaultheight=0', 'rc._forcecolor=on',
                    $nice ? ( 'rc.dateformat.report=' . &nice_dateformat() ) : ());
+  $report_read_cols = $REPORT_COLS;
   my @lines = map { chop; &decode_utf8($_) } <IN>;
   close(IN);
   @lines = &nice_lines(@lines) if $nice;
