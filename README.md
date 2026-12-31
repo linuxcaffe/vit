@@ -5,6 +5,8 @@
 A full-screen terminal interface for Taskwarrior 2.6.x with Vim key bindings: an uncluttered view of any
 report, mouse-able, multi-select and a configurable keystroke for each common change.
 
+![vit on a list of tasks: Enter shows one task's info from the top, q comes back, Space marks two, d and y finish them, and a filter leaves only the music](images/vit.webp)
+
 ```
 tw -I vit        # install (awesome-taskwarrior)
 vit              # your default report
@@ -38,6 +40,7 @@ any columns, your taskrc's colors: nothing to configure twice.
   marks a range (`V` from the keyboard), the wheel scrolls. Many terminals keep shift-click and the right
   button for themselves; `V` and ctrl-click always work. `set mouse=no` in the vitrc gives the mouse
   back to the terminal, for copying text without holding Shift
+- **On a phone** (Termux): a tap selects and a double tap shows the info, with a finger's timing rather than a mouse's
 - **`>`** finds a task as you type, among all the open ones in the context, not only the report's: Enter
   shows it, Ctrl-E edits, Ctrl-S starts or stops, Ctrl-X marks it done, Esc comes back. `:fzf garden` and
   `:fzf +work` start with a search or a filter. It needs [fzf](https://github.com/junegunn/fzf) and tw-fzf
