@@ -1,3 +1,7 @@
+ Fri Jan 01 2027 - new results start at the top: a filter (f), a context (@) or a project picked from summary kept the
+                    old scroll position, and could show few tasks, or none, until you scrolled up
+ Fri Jan 01 2027 - a report that got shorter (tasks done elsewhere, a sync) no longer leaves the screen scrolled past
+                    its last tasks
  Wed Dec 30 2026 - This is VIT 1.4.17: taps in Termux work, and a resize no longer scatters colours
  Wed Dec 30 2026 - in Termux, taps work: it sends a tap's press and release together, ncurses passed on the release
                     alone, and vit ignored that (1.4.16's slower double tap never got its first one)

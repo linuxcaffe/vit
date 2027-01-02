@@ -87,6 +87,7 @@ our $prompt_win;
 our $refresh_needed = 0;
 our $reread_needed = 0;
 our $report_read_cols = 0;    # the width the report was read for
+our $shown_view = '';         # the context, filter and command the report on screen came from
 our $report_descr = 'unknown';
 our $report_win;
 our @report_header_tokens = ();

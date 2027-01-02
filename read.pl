@@ -13,8 +13,21 @@ sub read_report {
   if ( $current_command eq 'summary' ) {
     &get_num_tasks();
   }
+  # New results (another report, filter or context) start at the top; the same
+  # ones read again keep the selection's place. With no matches the old report
+  # is still up, and keeps its place too.
+  if ( $error_msg !~ /^Error: task .*: no matches$/ ) {
+    my $view = join("\0", $context_name, &command_args());
+    if ( $view ne $shown_view ) {
+      $mode = 'init';
+      $task_selected_idx = 0;
+      $display_start_idx = 0;
+    }
+    $shown_view = $view;
+  }
   if ( $mode eq 'refresh' ) {
     &follow_selection($prev_uuid, $prev_offset);
+    &fill_screen();
   }
   &prune_marks();
 }
@@ -51,6 +64,16 @@ sub follow_selection {
   if ( $task_selected_idx >= $display_start_idx + $REPORT_LINES ) {
     $display_start_idx = $task_selected_idx - $REPORT_LINES + 1;
   }
+}
+
+#------------------------------------------------------------------
+# fill_screen -- a report that got shorter is never left scrolled past its
+# tasks: no empty lines below while there are tasks above
+
+sub fill_screen {
+  my $last_start = @report_tokens - $REPORT_LINES;
+  $last_start = 0 if $last_start < 0;
+  $display_start_idx = $last_start if $display_start_idx > $last_start;
 }
 
 #------------------------------------------------------------------
