@@ -1,3 +1,4 @@
+ Fri Jan 01 2027 - This is VIT 1.4.18: new results always start at the top
  Fri Jan 01 2027 - new results start at the top: a filter (f), a context (@) or a project picked from summary kept the
                     old scroll position, and could show few tasks, or none, until you scrolled up
  Fri Jan 01 2027 - a report that got shorter (tasks done elsewhere, a sync) no longer leaves the screen scrolled past
